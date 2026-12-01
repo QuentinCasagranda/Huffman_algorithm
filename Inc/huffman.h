@@ -20,6 +20,11 @@
 		struct noeud *gauche, *droite;
 	};
 
+	struct charCode{
+		uint32_t code;
+		uint32_t tailleCode;
+	};
+
 	//Texte non compressé
 	extern uint8_t texte[];
 
@@ -38,6 +43,9 @@
 	// Arbre de Huffman
 	extern struct noeud* arbreHuffman[256];
 
+	// Table of compressed character codes
+	extern struct charCode compressedChar[256];
+
 	// Root of huffman tree
 	extern struct noeud* racine;
 
@@ -50,5 +58,6 @@
 	void mergeNodesToRoot(struct noeud* arbre[256], uint32_t taille, struct noeud** racine);
 	void displayHuffmanNode(struct noeud* node);
 	void parcourirArbre(struct noeud* ptrNoeud);
+	void creerCode(struct noeud* ptrNoeud, uint32_t code, uint32_t taille);
 
 #endif /* HUFFMAN_H_ */

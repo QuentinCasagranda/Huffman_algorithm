@@ -21,6 +21,9 @@ uint32_t nbrCaractereDifferent = 0;
 // Arbre de Huffman
 struct noeud* arbreHuffman[256];
 
+// Table of compressed character codes
+struct charCode compressedChar[256] = {0};
+
 // Root of huffman tree
 struct noeud* racine = NULL;
 
@@ -180,7 +183,13 @@ void mergeNodesToRoot(struct noeud* arbre[256], uint32_t taille, struct noeud** 
 		}
 }
 
-
+/**
+ * @brief Go through the nodes of Huffman tree
+ *
+ *@param ptrNoeud [in] - Pointer of the root node
+ *
+ *@return void
+ */
 void parcourirArbre(struct noeud* ptrNoeud){
 	if (ptrNoeud->droite == NULL && ptrNoeud->gauche == NULL) {
 		printf("je suis une feuille : %c\r\n", ptrNoeud->c);
@@ -188,6 +197,35 @@ void parcourirArbre(struct noeud* ptrNoeud){
 		printf("je suis un noeud\r\n");
 		parcourirArbre(ptrNoeud->droite); // On va à droite
 		parcourirArbre(ptrNoeud->gauche); // On va a gauche
+
+	}
+}
+
+
+/**
+ * @brief Go through the nodes of Huffman tree to create the code of each node
+ * store it in compressedChar table and free all the allocated memory of the tree
+ *
+ *@param ptrNoeud [in] - Pointer of the root node
+ *@param code [in]- code of the current node
+ *@param taille [in] - size of the current node code
+ *
+ *@return void
+ */
+void creerCode(struct noeud* ptrNoeud, uint32_t code, uint32_t taille){
+	if (ptrNoeud->droite == NULL && ptrNoeud->gauche == NULL) {
+		ptrNoeud->tailleCode = taille;
+		ptrNoeud->code = code;
+		printf("%c \t code: %lu \t taille : %lu\r\n", ptrNoeud->c, ptrNoeud->code, ptrNoeud->tailleCode);
+		compressedChar[ptrNoeud->c].code = ptrNoeud->code;
+		compressedChar[ptrNoeud->c].tailleCode = ptrNoeud->tailleCode;
+		free(ptrNoeud);
+	} else {
+		// On va à droite (On injecte un 0 à droite dans le code)
+		creerCode(ptrNoeud->droite, code<<1, taille+1);
+		// On va à gauche (On injecte un 1 à droite dans le code)
+		creerCode(ptrNoeud->gauche, (code<<1)+1, taille+1);
+		free(ptrNoeud);
 
 	}
 }

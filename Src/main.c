@@ -44,6 +44,7 @@ int main(void)
 #endif
 
 	parcourirArbre(racine);
+	creerCode(racine, 0, 0);
 }
 
 
