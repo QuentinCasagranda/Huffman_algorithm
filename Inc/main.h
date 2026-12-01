@@ -27,5 +27,6 @@
 
 
 	void occurence (uint8_t* chaine, uint32_t tab[256]);
+	void creerFeuille(struct noeud* arbre[256], uint32_t tab[256]);
 
 #endif

@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stdlib.h>
 #include <stm32f446xx.h>
 #include <stdio.h>
 #include "main.h"
@@ -43,6 +44,8 @@ int main(void)
 	}
 #endif
 
+	creerFeuille(arbreHuffman, tabCaractere);
+
 }
 
 
@@ -61,3 +64,29 @@ void occurence (uint8_t* chaine, uint32_t tab[256]){
 	}
 }
 
+
+/**
+ * @brief Create leafs of the Huffman tree
+ *
+ *@param arbre [out] - Node pointer table of the Huffman tree
+ *@param tab [in] - table of occurence
+ *
+ *@return void
+ */
+void creerFeuille(struct noeud* arbre[256], uint32_t tab[256]){
+	struct noeud* ptrNoeud = NULL;
+	uint8_t count = 0;
+	for(uint32_t i = 0; i < 265; i++){
+		if(tab[i] != 0){
+			ptrNoeud = malloc(sizeof(struct noeud));
+			ptrNoeud->c = i;
+			ptrNoeud->occurence = tab[i];
+			ptrNoeud->code = 0;
+			ptrNoeud->tailleCode = 0;
+			ptrNoeud->gauche = NULL;
+			ptrNoeud->droite = NULL;
+			arbre[count++] = ptrNoeud ;
+			nbrCaractereDifferent++;
+		}
+	}
+}
