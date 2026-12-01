@@ -95,3 +95,32 @@ void afficherTabArbreHuffman(struct noeud* arbre[256], uint32_t taille){
 	}
 }
 
+
+/**
+ * @brief Sort the huffman tree by ascending order
+ *
+ *@param arbre [out] - Node pointer table of the Huffman tree
+ *@param taille [in] - Number of nodes to sort
+ *
+ *@return void
+ */
+void triArbre(struct noeud* arbre[256], uint32_t taille){
+	if(taille <= 256 ){
+		struct noeud* currentNode = NULL;
+		for(uint32_t i = 1; i < taille; i++){
+			if(arbre[i]){
+				currentNode = arbre[i];
+				int compCursor = i-1;
+
+				// Check for each table value if the precedent values are higher and move them accordingly
+				while((compCursor > 0) && (currentNode->occurence < arbre[compCursor]->occurence)){
+					arbre[compCursor + 1] = arbre[compCursor];
+					compCursor--;
+				}
+				arbre[compCursor + 1] = currentNode;
+			}
+		}
+	}else{
+		printf("<Error> (triArbre): taille must be less or equal to 256 !\r\n");
+	}
+}
