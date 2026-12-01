@@ -28,18 +28,7 @@ int main(void)
 	creerFeuille(arbreHuffman, tabCaractere);
 
 #if DEBUG_LEVEL == 4
-	for(uint32_t i = 0; i < nbrCaractereDifferent; i++){
-				if(arbreHuffman[i]){
-					printf("<inf> : Node %lu :\r\n", i);
-					printf("<inf> : Caracter : %c\r\n", arbreHuffman[i]->c);
-					printf("<inf> : Ocurence : %lu\r\n", arbreHuffman[i]->occurence);
-					printf("<inf> : Code : %lu\r\n", arbreHuffman[i]->code);
-					printf("<inf> : Code size : %lu\r\n", arbreHuffman[i]->tailleCode);
-					printf("<inf> : address to left node : %p \r\n", arbreHuffman[i]->gauche);
-					printf("<inf> : address to right node : %p \r\n", arbreHuffman[i]->droite);
-					printf("\r\n");
-				}
-			}
+	afficherTabArbreHuffman(arbreHuffman, nbrCaractereDifferent);
 #endif
 }
 

@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include "huffman.h"
 
 //Texte non compressé
@@ -65,3 +66,32 @@ void creerFeuille(struct noeud* arbre[256], uint32_t tab[256]){
 		}
 	}
 }
+
+
+/**
+ * @brief Display the Huffman tree table using printf()
+ *
+ *@param arbre [in] - Node pointer table of the Huffman tree
+ *@param taille [in] - Number of nodes to display
+ *
+ *@return void
+ */
+void afficherTabArbreHuffman(struct noeud* arbre[256], uint32_t taille){
+	if(taille <= 256 ){
+		for(uint32_t i = 0; i < taille; i++){
+			if(arbre[i]){
+				printf("<inf> : Node %lu :\r\n", i);
+				printf("<inf> : Caracter : %c\r\n", arbre[i]->c);
+				printf("<inf> : Ocurence : %lu\r\n", arbre[i]->occurence);
+				printf("<inf> : Code : %lu\r\n", arbre[i]->code);
+				printf("<inf> : Code size : %lu\r\n", arbre[i]->tailleCode);
+				printf("<inf> : address to left node : %p \r\n", arbre[i]->gauche);
+				printf("<inf> : address to right node : %p \r\n", arbre[i]->droite);
+				printf("\r\n");
+			}
+		}
+	}else{
+		printf("<Error> (afficherTabArbreHuffman): taille must be less or equal to 256 !\r\n");
+	}
+}
+
