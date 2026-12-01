@@ -39,6 +39,11 @@ int main(void)
 
 	mergeNodesToRoot(arbreHuffman, nbrCaractereDifferent, &racine);
 
+#if DEBUG_LEVEL == 4
+	displayHuffmanNode(racine);
+#endif
+
+	parcourirArbre(racine);
 }
 
 

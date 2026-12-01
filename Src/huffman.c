@@ -96,6 +96,26 @@ void afficherTabArbreHuffman(struct noeud* arbre[256], uint32_t taille){
 	}
 }
 
+/**
+ * @brief Display a Huffman tree node using printf()
+ *
+ *@param node [in] - Huffman tree node pointer
+ *
+ *@return void
+ */
+void displayHuffmanNode(struct noeud* node){
+
+	printf("<inf> : Node :\r\n");
+	printf("<inf> : Caracter : %c\r\n", node->c);
+	printf("<inf> : Ocurence : %lu\r\n", node->occurence);
+	printf("<inf> : Code : %lu\r\n", node->code);
+	printf("<inf> : Code size : %lu\r\n", node->tailleCode);
+	printf("<inf> : address to left node : %p \r\n", node->gauche);
+	printf("<inf> : address to right node : %p \r\n", node->droite);
+	printf("\r\n");
+
+}
+
 
 /**
  * @brief Sort the huffman tree by ascending order
@@ -128,7 +148,7 @@ void triArbre(struct noeud* arbre[256], uint32_t taille){
 
 
 /**
- * @brief Get the root node from Huffman tree
+ * @brief Merge all the nodes and get the root node from Huffman tree
  *
  *@param arbre [in] - Node pointer table of the Huffman tree
  *@param taille [in] - Number of nodes to sort
@@ -150,6 +170,9 @@ void mergeNodesToRoot(struct noeud* arbre[256], uint32_t taille, struct noeud** 
 				newNode->droite = arbre[1];
 				arbre[0] = newNode;
 				arbre[1] = NULL;
+#if DEBUG_LEVEL == 4
+				displayHuffmanNode(newNode);
+#endif
 			}
 			*racine = arbre[0];
 		}else{
@@ -157,3 +180,14 @@ void mergeNodesToRoot(struct noeud* arbre[256], uint32_t taille, struct noeud** 
 		}
 }
 
+
+void parcourirArbre(struct noeud* ptrNoeud){
+	if (ptrNoeud->droite == NULL && ptrNoeud->gauche == NULL) {
+		printf("je suis une feuille : %c\r\n", ptrNoeud->c);
+	} else {
+		printf("je suis un noeud\r\n");
+		parcourirArbre(ptrNoeud->droite); // On va à droite
+		parcourirArbre(ptrNoeud->gauche); // On va a gauche
+
+	}
+}

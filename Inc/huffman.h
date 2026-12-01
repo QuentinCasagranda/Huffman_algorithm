@@ -48,5 +48,7 @@
 	void afficherTabArbreHuffman(struct noeud* arbre[256], uint32_t taille);
 	void triArbre(struct noeud* arbre[256], uint32_t taille);
 	void mergeNodesToRoot(struct noeud* arbre[256], uint32_t taille, struct noeud** racine);
+	void displayHuffmanNode(struct noeud* node);
+	void parcourirArbre(struct noeud* ptrNoeud);
 
 #endif /* HUFFMAN_H_ */
