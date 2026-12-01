@@ -25,7 +25,7 @@ uint32_t nbrCaractereTotal = 0;
 uint32_t nbrCaractereDifferent = 0;
 
 // Arbre de Huffman
-struct noeud* arbreHuffman[256];
+struct noeud* arbreHuffman[256] = {NULL};
 
 
 int main(void)
@@ -46,6 +46,20 @@ int main(void)
 
 	creerFeuille(arbreHuffman, tabCaractere);
 
+#if DEBUG_LEVEL == 4
+	for(uint32_t i = 0; i < nbrCaractereDifferent; i++){
+				if(arbreHuffman[i]){
+					printf("<inf> : Node %lu :\r\n", i);
+					printf("<inf> : Caracter : %c\r\n", arbreHuffman[i]->c);
+					printf("<inf> : Ocurence : %lu\r\n", arbreHuffman[i]->occurence);
+					printf("<inf> : Code : %lu\r\n", arbreHuffman[i]->code);
+					printf("<inf> : Code size : %lu\r\n", arbreHuffman[i]->tailleCode);
+					printf("<inf> : address to left node : %p \r\n", arbreHuffman[i]->gauche);
+					printf("<inf> : address to right node : %p \r\n", arbreHuffman[i]->droite);
+					printf("\r\n");
+				}
+			}
+#endif
 }
 
 
@@ -76,10 +90,10 @@ void occurence (uint8_t* chaine, uint32_t tab[256]){
 void creerFeuille(struct noeud* arbre[256], uint32_t tab[256]){
 	struct noeud* ptrNoeud = NULL;
 	uint8_t count = 0;
-	for(uint32_t i = 0; i < 265; i++){
+	for(uint32_t i = 0; i < 256; i++){
 		if(tab[i] != 0){
 			ptrNoeud = malloc(sizeof(struct noeud));
-			ptrNoeud->c = i;
+			ptrNoeud->c = (uint8_t)i;
 			ptrNoeud->occurence = tab[i];
 			ptrNoeud->code = 0;
 			ptrNoeud->tailleCode = 0;
