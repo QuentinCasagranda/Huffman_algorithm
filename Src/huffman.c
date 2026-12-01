@@ -21,7 +21,8 @@ uint32_t nbrCaractereDifferent = 0;
 // Arbre de Huffman
 struct noeud* arbreHuffman[256];
 
-
+// Root of huffman tree
+struct noeud* racine;
 
 
 
@@ -113,7 +114,7 @@ void triArbre(struct noeud* arbre[256], uint32_t taille){
 				int compCursor = i-1;
 
 				// Check for each table value if the precedent values are higher and move them accordingly
-				while((compCursor > 0) && (currentNode->occurence < arbre[compCursor]->occurence)){
+				while((compCursor >= 0) && (currentNode->occurence < arbre[compCursor]->occurence)){
 					arbre[compCursor + 1] = arbre[compCursor];
 					compCursor--;
 				}

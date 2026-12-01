@@ -32,6 +32,11 @@ int main(void)
 #endif
 
 	triArbre(arbreHuffman, nbrCaractereDifferent);
+
+#if DEBUG_LEVEL == 4
+	afficherTabArbreHuffman(arbreHuffman, nbrCaractereDifferent);
+#endif
+
 }
 
 
