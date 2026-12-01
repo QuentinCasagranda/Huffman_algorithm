@@ -24,6 +24,9 @@ struct noeud* arbreHuffman[256];
 // Table of compressed character codes
 struct charCode compressedChar[256] = {0};
 
+// size of compressed text
+uint32_t sizeCompressedText = 0;
+
 // Root of huffman tree
 struct noeud* racine = NULL;
 
@@ -229,3 +232,25 @@ void creerCode(struct noeud* ptrNoeud, uint32_t code, uint32_t taille){
 
 	}
 }
+
+/**
+ * @brief Create the compressed text in the @a compressedstr buffer and store the
+ * size of the compressed text in a dedicated variable
+ *
+ *@param compressedstr [out] - Compressed text string buffer
+ *@param size[in] - Size of compressed text string buffer
+ *@param tab [in] - table of character codes
+ *@param str [in] - text string
+ *
+ *@return void
+ */
+void createCompressedText(uint8_t* compressedstr, uint32_t size, struct charCode tab[256], uint8_t* str){
+	uint32_t cursor = 0;
+	for (uint8_t* c = str; *c != '\0'; c++) {
+		*(compressedstr + cursor) = tab[*c].code ;
+		cursor += tab[*c].tailleCode;
+	}
+	sizeCompressedText = cursor;
+}
+
+

@@ -46,6 +46,9 @@
 	// Table of compressed character codes
 	extern struct charCode compressedChar[256];
 
+	// size of compressed text
+	extern uint32_t sizeCompressedText;
+
 	// Root of huffman tree
 	extern struct noeud* racine;
 
@@ -59,5 +62,6 @@
 	void displayHuffmanNode(struct noeud* node);
 	void parcourirArbre(struct noeud* ptrNoeud);
 	void creerCode(struct noeud* ptrNoeud, uint32_t code, uint32_t taille);
+	void createCompressedText(uint8_t* compressedstr, uint32_t size, struct charCode tab[256], uint8_t* str);
 
 #endif /* HUFFMAN_H_ */
