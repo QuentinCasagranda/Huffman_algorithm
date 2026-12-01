@@ -1,0 +1,47 @@
+/*
+ * huffman.h
+ *
+ *  Created on: Dec 1, 2026
+ *      Author: Quentin Casagranda
+ */
+
+#ifndef HUFFMAN_H_
+#define HUFFMAN_H_
+
+	#define TAILLE_MAX_COMPRESS 500
+
+	#define DEBUG_LEVEL 4
+
+	struct noeud{
+		uint8_t c;
+		uint32_t occurence;
+		uint32_t code;
+		uint32_t tailleCode;
+		struct noeud *gauche, *droite;
+	};
+
+	//Texte non compressé
+	extern uint8_t texte[];
+
+	//Texte compressé
+	extern uint8_t texteCompress[TAILLE_MAX_COMPRESS];
+
+	//Tableau du nombre d'occurence de chaques caractère
+	extern uint32_t tabCaractere[256];
+
+	// Nombre de caractère total dans le texte non compressé
+	extern uint32_t nbrCaractereTotal;
+
+	//Nombre de caractère différent dans le texte non compressé
+	extern uint32_t nbrCaractereDifferent;
+
+	// Arbre de Huffman
+	extern struct noeud* arbreHuffman[256];
+
+
+
+
+	void occurence (uint8_t* chaine, uint32_t tab[256]);
+	void creerFeuille(struct noeud* arbre[256], uint32_t tab[256]);
+
+#endif /* HUFFMAN_H_ */
