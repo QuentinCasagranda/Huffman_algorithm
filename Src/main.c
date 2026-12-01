@@ -37,6 +37,8 @@ int main(void)
 	afficherTabArbreHuffman(arbreHuffman, nbrCaractereDifferent);
 #endif
 
+	mergeNodesToRoot(arbreHuffman, nbrCaractereDifferent, &racine);
+
 }
 
 

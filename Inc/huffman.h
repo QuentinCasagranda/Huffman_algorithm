@@ -38,6 +38,8 @@
 	// Arbre de Huffman
 	extern struct noeud* arbreHuffman[256];
 
+	// Root of huffman tree
+	extern struct noeud* racine;
 
 
 
@@ -45,5 +47,6 @@
 	void creerFeuille(struct noeud* arbre[256], uint32_t tab[256]);
 	void afficherTabArbreHuffman(struct noeud* arbre[256], uint32_t taille);
 	void triArbre(struct noeud* arbre[256], uint32_t taille);
+	void mergeNodesToRoot(struct noeud* arbre[256], uint32_t taille, struct noeud** racine);
 
 #endif /* HUFFMAN_H_ */

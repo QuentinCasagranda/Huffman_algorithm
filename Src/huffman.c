@@ -22,7 +22,7 @@ uint32_t nbrCaractereDifferent = 0;
 struct noeud* arbreHuffman[256];
 
 // Root of huffman tree
-struct noeud* racine;
+struct noeud* racine = NULL;
 
 
 
@@ -62,7 +62,7 @@ void creerFeuille(struct noeud* arbre[256], uint32_t tab[256]){
 			ptrNoeud->tailleCode = 0;
 			ptrNoeud->gauche = NULL;
 			ptrNoeud->droite = NULL;
-			arbre[count++] = ptrNoeud ;
+			arbre[count++] = ptrNoeud;
 			nbrCaractereDifferent++;
 		}
 	}
@@ -125,3 +125,35 @@ void triArbre(struct noeud* arbre[256], uint32_t taille){
 		printf("<Error> (triArbre): taille must be less or equal to 256 !\r\n");
 	}
 }
+
+
+/**
+ * @brief Get the root node from Huffman tree
+ *
+ *@param arbre [in] - Node pointer table of the Huffman tree
+ *@param taille [in] - Number of nodes to sort
+ *@param racine [out] - Pointer to the root node struct
+ *
+ *@return void
+ */
+void mergeNodesToRoot(struct noeud* arbre[256], uint32_t taille, struct noeud** racine){
+	if(taille <= 256 ){
+		struct noeud* newNode = 0;
+			for(uint32_t i = 1; i < taille; i++){
+				triArbre(arbre,taille);
+				newNode = malloc(sizeof(struct noeud));
+				newNode->c = 254;
+				newNode->occurence = arbre[0]->occurence + arbre[1]->occurence;
+				newNode->code = 0;
+				newNode->tailleCode = 0;
+				newNode->gauche = arbre[0];
+				newNode->droite = arbre[1];
+				arbre[0] = newNode;
+				arbre[1] = NULL;
+			}
+			*racine = arbre[0];
+		}else{
+			printf("<Error> (triArbre): taille must be less or equal to 256 !\r\n");
+		}
+}
+
