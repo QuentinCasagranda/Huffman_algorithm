@@ -11,6 +11,7 @@
 
 int main(void)
 {
+
 	FPU_Init();
 	GPIO_Init();
 	USART2_Init();
@@ -46,6 +47,7 @@ int main(void)
 	parcourirArbre(racine);
 	creerCode(racine, 0, 0);
 	createCompressedText(texteCompress, TAILLE_MAX_COMPRESS, compressedChar, texte);
+	createTransmitHeader(texteCompress, sizeCompressedText, nbrCaractereTotal, compressedChar, tabCaractere, headerBuffer);
 }
 
 

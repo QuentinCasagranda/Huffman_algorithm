@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 #include <stdio.h>
 #include "huffman.h"
 
@@ -24,12 +25,14 @@ struct noeud* arbreHuffman[256];
 // Table of compressed character codes
 struct charCode compressedChar[256] = {0};
 
-// size of compressed text
+// Size of compressed text
 uint32_t sizeCompressedText = 0;
 
 // Root of huffman tree
 struct noeud* racine = NULL;
 
+// Header buffer
+uint8_t* headerBuffer = NULL;
 
 
 /**
@@ -46,7 +49,6 @@ void occurence (uint8_t* chaine, uint32_t tab[256]){
 		nbrCaractereTotal++;
 	}
 }
-
 
 /**
  * @brief Create leafs of the Huffman tree
@@ -73,7 +75,6 @@ void creerFeuille(struct noeud* arbre[256], uint32_t tab[256]){
 		}
 	}
 }
-
 
 /**
  * @brief Display the Huffman tree table using printf()
@@ -122,7 +123,6 @@ void displayHuffmanNode(struct noeud* node){
 
 }
 
-
 /**
  * @brief Sort the huffman tree by ascending order
  *
@@ -151,7 +151,6 @@ void triArbre(struct noeud* arbre[256], uint32_t taille){
 		printf("<Error> (triArbre): taille must be less or equal to 256 !\r\n");
 	}
 }
-
 
 /**
  * @brief Merge all the nodes and get the root node from Huffman tree
@@ -204,14 +203,13 @@ void parcourirArbre(struct noeud* ptrNoeud){
 	}
 }
 
-
 /**
  * @brief Go through the nodes of Huffman tree to create the code of each node
  * store it in compressedChar table and free all the allocated memory of the tree
  *
  *@param ptrNoeud [in] - Pointer of the root node
- *@param code [in]- code of the current node
- *@param taille [in] - size of the current node code
+ *@param code [in]- Code of the current node
+ *@param taille [in] - Size of the current node code
  *
  *@return void
  */
@@ -235,16 +233,16 @@ void creerCode(struct noeud* ptrNoeud, uint32_t code, uint32_t taille){
 
 /**
  * @brief Create the compressed text in the @a compressedstr buffer and store the
- * size of the compressed text in a dedicated variable
+ * size of the compressed text in a dedicated variable.
  *
- *@param compressedstr [out] - Compressed text string buffer
+ *@param compressedStr [out] - Compressed text string buffer
  *@param size[in] - Size of compressed text string buffer
- *@param tab [in] - table of character codes
- *@param str [in] - text string to compress
+ *@param tab [in] - Table of character codes
+ *@param str [in] - Text string to compress
  *
  *@return void
  */
-void createCompressedText(uint8_t* compressedstr, uint32_t size, struct charCode tab[256], uint8_t* str){
+void createCompressedText(uint8_t* compressedStr, uint32_t size, struct charCode tab[256], uint8_t* str){
 	uint32_t cursor = 0; 		//	Cursor to increment the memory address
 	uint8_t left_bits = 8;		//	Bits left in the 8bit memory cell after writing the character code
 	uint32_t code_buffer = 0;	//	Buffer to store the part of the code that is not already copied in the compressedstr table
@@ -257,7 +255,7 @@ void createCompressedText(uint8_t* compressedstr, uint32_t size, struct charCode
 			if(overflow_bits == 0){
 				if(((int)left_bits - (int)tab[*c].tailleCode) < 0){
 					overflow_bits = tab[*c].tailleCode - left_bits;
-					*(compressedstr + cursor) |= tab[*c].code >> overflow_bits;
+					*(compressedStr + cursor) |= tab[*c].code >> overflow_bits;
 					for (int i = 0; i < overflow_bits; ++i) {
 						code_buffer |= tab[*c].code & (0x01 << i);
 					}
@@ -265,12 +263,12 @@ void createCompressedText(uint8_t* compressedstr, uint32_t size, struct charCode
 					left_bits = 8;
 				}else{
 					left_bits -= tab[*c].tailleCode;
-					*(compressedstr + cursor) |= tab[*c].code << left_bits;
+					*(compressedStr + cursor) |= tab[*c].code << left_bits;
 				}
 			}else{
 				if(((int)left_bits - (int)overflow_bits) < 0){
 					overflow_bits = overflow_bits - left_bits;
-					*(compressedstr + cursor) |= code_buffer >> overflow_bits;
+					*(compressedStr + cursor) |= code_buffer >> overflow_bits;
 					for (int i = 0; i < overflow_bits; ++i) {
 						code_buffer |= code_buffer & (0x01 << i);
 					}
@@ -278,14 +276,69 @@ void createCompressedText(uint8_t* compressedstr, uint32_t size, struct charCode
 					left_bits = 8;
 				}else{
 					left_bits -= overflow_bits;
-					*(compressedstr + cursor) |= code_buffer << left_bits;
+					*(compressedStr + cursor) |= code_buffer << left_bits;
 					overflow_bits = 0;
 				}
 			}
 		}while(overflow_bits > 0);
 
 	}
-	sizeCompressedText = cursor;
+	sizeCompressedText = cursor + 1;
 }
 
+/**
+ * @brief Create the compressed text header in the @a headerStr buffer.
+ *
+ *@param compressedStr [in] - Compressed text string buffer
+ *@param size[in] - Size of compressed text string
+ *@param NbrCharacter [in] - Number of character in the original text string
+ *@param charTab [in] - Table of character codes
+ *@param tab [in] - table of occurence
+ *@param headerStr [out] - Header buffer
+ *
+ *
+ *@note The header buffer is dynamically allocated and must be freed after being send.
+ *
+ *@return void
+ */
+void createTransmitHeader(uint8_t* compressedstr, uint32_t size, uint32_t NbrCharacter, struct charCode charTab[256], uint32_t tab[256], uint8_t* headerStr){
+	/*	2 Bytes for header size,
+		2 Bytes for compressed string size,
+		2 Bytes for the number of character of the original string */
+	uint32_t headerSizeInBits = 6 * 8;
+	uint16_t headerSizeInBytes = 0;
+	uint16_t cursor = 0;
+	for (int i = 0; i < 256; ++i) {
+		if(tab[i] != 0){
+			headerSizeInBits += 2 * 8; //	1 Byte for the ASCII code and 1 Byte for the Huffman code size
+			headerSizeInBits += charTab[i].tailleCode;
+		}
+	}
 
+	headerSizeInBytes = (uint16_t)(headerSizeInBits / 8);
+	if (headerSizeInBits % 8 != 0){
+		headerSizeInBytes += 1;	//	if the header size an exact value of Bytes we add 1 to have enough space
+	}
+
+	headerStr = malloc(headerSizeInBytes);
+
+	memcpy(headerStr, &headerSizeInBytes, 2);
+
+	uint16_t buffer = (uint16_t)(size & 0xFFFF);
+	memcpy(&headerStr[2], &buffer, 2);
+
+	buffer = (uint16_t)(NbrCharacter & 0xFFFF);
+	memcpy(&headerStr[4], &NbrCharacter, 2);
+
+	for (int i = 0; i < 256; ++i) {
+			if(tab[i] != 0){
+				*(&headerStr[6] + cursor) = i;
+				*(&headerStr[7] + cursor) = (uint8_t)charTab[i].tailleCode;
+
+				uint8_t sizeCodeInBytes = (uint8_t)(charTab[i].tailleCode / 8) + (uint8_t)((charTab[i].tailleCode % 8 != 0)? 1 : 0 );
+				memcpy((&headerStr[8] + cursor), &charTab[i].code, sizeCodeInBytes);
+				cursor += 2 + sizeCodeInBytes;
+			}
+		}
+
+}
