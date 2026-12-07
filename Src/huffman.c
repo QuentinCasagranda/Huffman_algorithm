@@ -301,7 +301,7 @@ void createCompressedText(uint8_t* compressedStr, uint32_t size, struct charCode
  *
  *@return void
  */
-void createTransmitHeader(uint8_t* compressedstr, uint32_t size, uint32_t NbrCharacter, struct charCode charTab[256], uint32_t tab[256], uint8_t* headerStr){
+void createTransmitHeader(uint8_t* compressedstr, uint32_t size, uint32_t NbrCharacter, struct charCode charTab[256], uint32_t tab[256], uint8_t** headerStr){
 	/*	2 Bytes for header size,
 		2 Bytes for compressed string size,
 		2 Bytes for the number of character of the original string */
@@ -320,23 +320,28 @@ void createTransmitHeader(uint8_t* compressedstr, uint32_t size, uint32_t NbrCha
 		headerSizeInBytes += 1;	//	if the header size an exact value of Bytes we add 1 to have enough space
 	}
 
-	headerStr = malloc(headerSizeInBytes);
-
-	memcpy(headerStr, &headerSizeInBytes, 2);
+	*headerStr = malloc(headerSizeInBytes);
+	printf("Header size: %u\r\n",headerSizeInBytes);
+	memcpy(*headerStr, (uint8_t*)&headerSizeInBytes, 2);
+	printf("Header size: %u\r\n",(*headerStr)[0]);
 
 	uint16_t buffer = (uint16_t)(size & 0xFFFF);
-	memcpy(&headerStr[2], &buffer, 2);
+	printf("compressed size: %u\r\n",buffer);
+	memcpy(&(*headerStr)[2], &buffer, 2);
+	printf("compressed size: %u\r\n", (*headerStr)[2]);
 
 	buffer = (uint16_t)(NbrCharacter & 0xFFFF);
-	memcpy(&headerStr[4], &NbrCharacter, 2);
+	printf("number of char: %u, %u\r\n",((uint8_t*)(&buffer))[0], ((uint8_t*)(&buffer))[1]);
+	memcpy(&(*headerStr)[4], &NbrCharacter, 2);
+	printf("compressed size: %u\r\n", (*headerStr)[4]);
 
 	for (int i = 0; i < 256; ++i) {
 			if(tab[i] != 0){
-				*(&headerStr[6] + cursor) = i;
-				*(&headerStr[7] + cursor) = (uint8_t)charTab[i].tailleCode;
+				*(&(*headerStr)[6] + cursor) = i;
+				*(&(*headerStr)[7] + cursor) = (uint8_t)charTab[i].tailleCode;
 
 				uint8_t sizeCodeInBytes = (uint8_t)(charTab[i].tailleCode / 8) + (uint8_t)((charTab[i].tailleCode % 8 != 0)? 1 : 0 );
-				memcpy((&headerStr[8] + cursor), &charTab[i].code, sizeCodeInBytes);
+				memcpy((&(*headerStr)[8] + cursor), &charTab[i].code, sizeCodeInBytes);
 				cursor += 2 + sizeCodeInBytes;
 			}
 		}

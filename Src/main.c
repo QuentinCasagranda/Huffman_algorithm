@@ -47,7 +47,7 @@ int main(void)
 	parcourirArbre(racine);
 	creerCode(racine, 0, 0);
 	createCompressedText(texteCompress, TAILLE_MAX_COMPRESS, compressedChar, texte);
-	createTransmitHeader(texteCompress, sizeCompressedText, nbrCaractereTotal, compressedChar, tabCaractere, headerBuffer);
+	createTransmitHeader(texteCompress, sizeCompressedText, nbrCaractereTotal, compressedChar, tabCaractere, &headerBuffer);
 }
 
 

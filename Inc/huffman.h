@@ -64,6 +64,6 @@
 	void parcourirArbre(struct noeud* ptrNoeud);
 	void creerCode(struct noeud* ptrNoeud, uint32_t code, uint32_t taille);
 	void createCompressedText(uint8_t* compressedstr, uint32_t size, struct charCode tab[256], uint8_t* str);
-	void createTransmitHeader(uint8_t* compressedstr, uint32_t size, uint32_t NbrCharacter, struct charCode charTab[256], uint32_t tab[256], uint8_t* headerStr);
+	void createTransmitHeader(uint8_t* compressedstr, uint32_t size, uint32_t NbrCharacter, struct charCode charTab[256], uint32_t tab[256], uint8_t** headerStr);
 
 #endif /* HUFFMAN_H_ */
