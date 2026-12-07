@@ -240,15 +240,50 @@ void creerCode(struct noeud* ptrNoeud, uint32_t code, uint32_t taille){
  *@param compressedstr [out] - Compressed text string buffer
  *@param size[in] - Size of compressed text string buffer
  *@param tab [in] - table of character codes
- *@param str [in] - text string
+ *@param str [in] - text string to compress
  *
  *@return void
  */
 void createCompressedText(uint8_t* compressedstr, uint32_t size, struct charCode tab[256], uint8_t* str){
-	uint32_t cursor = 0;
+	uint32_t cursor = 0; 		//	Cursor to increment the memory address
+	uint8_t left_bits = 8;		//	Bits left in the 8bit memory cell after writing the character code
+	uint32_t code_buffer = 0;	//	Buffer to store the part of the code that is not already copied in the compressedstr table
+	uint8_t overflow_bits = 0;	//	Number of bit that overflow from the 8 bit memory cell
+
 	for (uint8_t* c = str; *c != '\0'; c++) {
-		*(compressedstr + cursor) = tab[*c].code ;
-		cursor += tab[*c].tailleCode;
+		overflow_bits = 0;
+		code_buffer = 0;
+		do{
+			if(overflow_bits == 0){
+				if(((int)left_bits - (int)tab[*c].tailleCode) < 0){
+					overflow_bits = tab[*c].tailleCode - left_bits;
+					*(compressedstr + cursor) |= tab[*c].code >> overflow_bits;
+					for (int i = 0; i < overflow_bits; ++i) {
+						code_buffer |= tab[*c].code & (0x01 << i);
+					}
+					cursor ++;
+					left_bits = 8;
+				}else{
+					left_bits -= tab[*c].tailleCode;
+					*(compressedstr + cursor) |= tab[*c].code << left_bits;
+				}
+			}else{
+				if(((int)left_bits - (int)overflow_bits) < 0){
+					overflow_bits = overflow_bits - left_bits;
+					*(compressedstr + cursor) |= code_buffer >> overflow_bits;
+					for (int i = 0; i < overflow_bits; ++i) {
+						code_buffer |= code_buffer & (0x01 << i);
+					}
+					cursor ++;
+					left_bits = 8;
+				}else{
+					left_bits -= overflow_bits;
+					*(compressedstr + cursor) |= code_buffer << left_bits;
+					overflow_bits = 0;
+				}
+			}
+		}while(overflow_bits > 0);
+
 	}
 	sizeCompressedText = cursor;
 }
